@@ -1,0 +1,463 @@
+BrainrotSpawner.lua
+--============================================================
+-- BrainrotSpawnerHub — ZERO
+-- Delta compatible. Panel + create + trade hook.
+--============================================================
+local CONFIG = {
+    Debug = true,
+    BasePatterns  = {"Base","Plot","Island","Territory","Farm"},
+    TradePatterns = {"trade","offer","give","send"},
+}
+local function log(...) if CONFIG.Debug then print("[BRAINROT]", ...) end end
+
+local Brainrots = {
+    {"Lirili Larila","Common",250},{"FluriFlura","Common",750},
+    {"Talpa Di Fero","Common",1000},{"Tartaragno","Common",1500},
+    {"Svinina Bombardino","Common",1200},{"Raccooni Jandelini","Common",1300},
+    {"Pipi Kiwi","Common",1500},{"Noobini Santanini","Common",1100},
+    {"Trippi Troppi","Rare",2000},{"Gangster Footera","Rare",4000},
+    {"Bandito Bobritto","Rare",4500},{"Boneca Ambalabu","Rare",5000},
+    {"Cacto Hipopotamo","Rare",6500},{"Ta Ta Ta Ta Sahur","Rare",7500},
+    {"Cupcake Koala","Rare",8000},{"Tric Trac Baraboom","Rare",9000},
+    {"Pipi Avocado","Rare",9500},{"Pengolino Nuvoletto","Rare",9600},
+    {"Pinealotto Fruttarino","Rare",9700},{"Frogo Elfo","Rare",9200},
+    {"Brr Brr Patapim","Epic",15000},{"Trulimero Trulicina","Epic",20000},
+    {"Bambini Crostini","Epic",22500},{"Malame Amarele","Epic",23500},
+    {"Bananita Dolphinita","Epic",25000},{"Perochello Lemonchello","Epic",27500},
+    {"Brri Brri Bicus Dicus","Epic",30000},{"Avocadini Guffo","Epic",35000},
+    {"Penguin Tree","Epic",42000},{"Wombo Rollo","Epic",42500},
+    {"Mangolini Parrocini","Epic",38500},{"Frogato Pirato","Epic",39000},
+    {"Burbaloni Loliloli","Legendary",35000},{"Chimpanzini Bananini","Legendary",50000},
+    {"Tirilikalika Tirilikalako","Legendary",75000},{"Ballerina Cappuccina","Legendary",100000},
+    {"Lionel Cactuseli","Legendary",175000},{"Caramello Filtrello","Legendary",255000},
+    {"Blueberrini Octopusin","Legendary",250000},{"Strawberelli Flamingelli","Legendary",275000},
+    {"Pandaccini Bananini","Legendary",300000},{"Quackula","Legendary",310000},
+    {"Cocosini Mama","Legendary",285000},{"Chocco Bunny","Legendary",327500},
+    {"Puffaball","Legendary",330000},{"Sealo Regalo","Legendary",342000},
+    {"Sigma Girl","Legendary",340000},{"Buho de Fuego","Legendary",345000},
+    {"Glorbo Fruttodrillo","Legendary",200000},{"Chef Crabracadabra","Legendary",150000},
+    {"Quivioli Ameleonni","Legendary",225000},{"Bandito Axolito","Legendary",290000},
+    {"Pi Pi Watermelon","Legendary",315000},
+    {"Orangutini Ananassini","Mythic",400000},{"Bombardiro Crocodilo","Mythic",500000},
+    {"Zibra Zubra Zibralini","Mythic",1000000},{"Gorillo Subwoofero","Mythic",2700000},
+    {"Tob Tobi Tobi","Mythic",3200000},{"Ganganzelli Trulala","Mythic",3700000},
+    {"Cachorrito Melonito","Mythic",4400000},{"Cavallo Virtuoso","Mythic",2500000},
+    {"Gorillo Watermelondrillo","Mythic",3000000},{"Stoppo Luminino","Mythic",3000000},
+    {"Te Te Te Sahur","Mythic",4000000},{"Rhino Helicopterino","Mythic",4100000},
+    {"Magi Ribbitini","Mythic",4200000},{"Tracoducotulu Delapeladustuz","Mythic",4200000},
+    {"Jingle Jingle Sahur","Mythic",4300000},{"Los Noobinis","Mythic",4300000},
+    {"Spongini Quackini","Mythic",4400000},{"Bee Loco","Mythic",4500000},
+    {"Carloo","Mythic",4500000},{"Harpuccino","Mythic",4600000},
+    {"Carrotini Brainini","Mythic",4700000},{"Jacko Spaventosa","Mythic",4800000},
+    {"Bananito Bandito","Mythic",4900000},{"Tree Tree Tree Sahur","Mythic",4900000},
+    {"Frigo Camelo","Mythic",350000},{"Elefanto Frigo","Mythic",4600000},
+    {"Chihuanini Taconini","Brainrot God",8500000},{"Cocofanto Elefanto","Brainrot God",5000000},
+    {"Girafa Celestre","Brainrot God",7500000},{"Gattatino Neonino","Brainrot God",7500000},
+    {"Tralalero Tralala","Brainrot God",10000000},{"Tigroligre Frutonni","Brainrot God",14000000},
+    {"Tipi Topi Taco","Brainrot God",20000000},{"Tralalita Tralala","Brainrot God",20000000},
+    {"Tukanno Bananno","Brainrot God",22500000},{"Vampira Cappucina","Brainrot God",24500000},
+    {"Los Chihuaninis","Brainrot God",32000000},{"Cacasito Satalito","Brainrot God",45000000},
+    {"Lazy Ducky","Brainrot God",45500000},{"Yeti Claus","Brainrot God",45700000},
+    {"Chrismasmamat","Brainrot God",47700000},{"Luv Luv Luv","Brainrot God",48200000},
+    {"Skul Skuli Skuli","Brainrot God",69000000},{"Robo Grafito","Brainrot God",76000000},
+    {"Tartaruga Cisterna","Brainrot God",45000000},{"Ginger Globo","Brainrot God",45700000},
+    {"Tootini Shrimpini","Brainrot God",46000000},{"Lumaca Malefica","Brainrot God",46500000},
+    {"Lemonita Splashita","Brainrot God",48000000},{"Cappuccino Clownino","Brainrot God",48500000},
+    {"Pakrahmatmatina","Brainrot God",40500000},{"Orcalero Orcala","Brainrot God",25000000},
+    {"Odin Din Din Dun","Brainrot God",15000000},
+    {"Dragon Cannelloni","Secret",100000000000},{"Dragon Gingerini","Secret",300000000000},
+    {"Grante Angelta","Secret",280000000},{"Foxini Lanternini","Secret",47500000000},
+    {"Cooki and Milki","Secret",100000000000},{"Reinito Sleighito","Secret",60000000000},
+    {"La Ginger Sekolah","Secret",23000000000},{"Cloverat Clapat","Secret",15000000000},
+    {"Ketchuru and Masturu","Secret",7500000000},{"Orcaledon","Secret",7000000000},
+    {"Gingerat Gerat","Secret",7000000000},{"Tralaledon","Secret",3000000000},
+    {"Karkerkar Combinasion","Secret",2500000000},{"Nuclearo Dinosauro","Secret",2500000000},
+    {"La Grande Combinassion","Secret",1000000000},{"Graipuss Medussi","Secret",200000000},
+    {"Cerberus","Secret",150000000000},{"Bumbatron","Secret",140000000000},
+    {"La Breakfast Combinasion","Secret",135000000000},{"Capitano Moby","Secret",125000000000},
+    {"Orchidox","Secret",215000000000},{"Burguro and Fryuro","Secret",125000000000},
+    {"La Secret Combinasion","Secret",100000000000},{"Sammyni Truckini","Secret",75000000000},
+    {"Cash or Card","Secret",100000000000},{"La Fuse Machine","Secret",95000000000},
+    {"Yetimatic","Secret",87500000000},{"S'more Serat","Secret",85000000000},
+    {"Queen Bee","Secret",65000000000},{"Pop Pop Petalini","Secret",62500000000},
+    {"Spaghetti Tualetti","Secret",60000000000},{"Candini Fluffini","Secret",57500000000},
+    {"Garama and Madundung","Secret",50000000000},{"Scorpino Coasterino","Secret",47500000000},
+    {"Nachorilla","Secret",47500000000},{"Los Puggies","Secret",40000000000},
+    {"Honey Honey Bear","Secret",32000000000},{"Puffino Builderino","Secret",31000000000},
+    {"Esok Sekolah","Secret",30000000000},{"Tacoturbo Tacorito","Secret",26000000000},
+    {"Money Money Puggy","Secret",21000000000},{"Peschito Machito","Secret",19000000000},
+    {"Motorino Bumbino","Secret",16500000000},{"Gattino Hydrantino","Secret",14500000000},
+    {"Pogo Pogo Penguin","Secret",12500000000},{"Burrito Bat","Secret",7000000000},
+    {"Syrup Samurai","Secret",6700000000},{"Gub","Secret",5000000000},
+    {"Rosatops Triceratino","Secret",3100000000},{"Pot Hotspot","Secret",2500000000},
+    {"Honey Honey Narwhal","Secret",950000000},{"Torrtuginni Dragonfrutini","Secret",350000000},
+    {"La Vacca Saturno Saturnita","Secret",50000000},{"Sammyni Spyderini","Secret",75000000},
+    {"Karkerkar Kurkur","Secret",80000000},{"Agarrini La Palini","Secret",80000000},
+    {"Chachechi","Secret",85000000},{"Trenostruzzo Turbo 4000","Secret",90000000},
+    {"Chimpanzini Spiderini","Secret",100000000},{"Los Matteos","Secret",100000000},
+    {"Los Tortus","Secret",100000000},{"Los Tralaleritos","Secret",100000000},
+    {"La Cucaracha","Secret",110000000},{"Vulturino Skeletono","Secret",110000000},
+    {"Boatito Auratito","Secret",115000000},{"Extinct Tralalero","Secret",125000000},
+    {"Fragola La La La","Secret",125000000},{"Zombie Tralala","Secret",125000000},
+    {"Yess my Examen","Secret",130000000},{"Las Tralaleritas","Secret",150000000},
+    {"La Vacca Prese Presente","Secret",160000000},{"Pumpkini Spyderini","Secret",165000000},
+    {"Las Vaquitas Saturnitas","Secret",200000000},{"La Vacca Jacko Linterino","Secret",225000000},
+    {"Triplito Tralaleritos","Secret",230000000},{"Paradiso Axolottino","Secret",235000000},
+    {"Ranito Pepito","Secret",237500000},{"Giftini Spyderini","Secret",240000000},
+    {"Bombardiro Vaccariro","Secret",255000000},{"La Vacca Lepre Lepreino","Secret",255000000},
+    {"Coffin Tung Tung Tung Sahur","Secret",500000000},
+    {"Strawberry Elephant","OG",500000000000},{"Meowl","OG",650000000000},
+    {"Spyder Elephant","OG",1000000000000},
+}
+
+local Mutations = {
+    {"None",1.0,Color3.fromRGB(255,255,255)},
+    {"Golden",2.0,Color3.fromRGB(255,215,0)},
+    {"Diamond",3.5,Color3.fromRGB(180,230,255)},
+    {"Rainbow",5.0,Color3.fromRGB(255,100,255)},
+    {"Bloodmoon",7.5,Color3.fromRGB(180,20,20)},
+    {"Galaxy",10.0,Color3.fromRGB(90,40,160)},
+    {"Ghost",12.5,Color3.fromRGB(200,255,255)},
+    {"Corrupted",15.0,Color3.fromRGB(50,0,80)},
+    {"Celestial",20.0,Color3.fromRGB(255,240,180)},
+}
+
+local Events = {
+    {"None",1.0},{"Bloodmoon",1.5},{"Starfall",2.0},{"Golden Hour",2.5},
+    {"Black Hole",3.0},{"Dreamspace",4.0},{"Heaven's Gate",5.0},
+}
+
+local function findEntry(tbl, name)
+    for _, v in ipairs(tbl) do if v[1] == name then return v end end
+    return nil
+end
+
+local function calcValue(bn, mn, en)
+    local b, m, e = findEntry(Brainrots, bn), findEntry(Mutations, mn), findEntry(Events, en)
+    if not (b and m and e) then return 0 end
+    return math.floor(b[3] * m[2] * e[2])
+end
+
+local Players = game:GetService("Players")
+local Workspace = game:GetService("Workspace")
+local RS = game:GetService("ReplicatedStorage")
+local lp = Players.LocalPlayer
+
+local function getBase()
+    if not lp.Character then return nil end
+    for _, pat in ipairs(CONFIG.BasePatterns) do
+        local f = Workspace:FindFirstChild(pat)
+        if f then return f end
+        for _, v in ipairs(Workspace:GetChildren()) do
+            if v:IsA("Model") and v.Name:lower():find(pat:lower(), 1, true) then return v end
+        end
+    end
+    for _, v in ipairs(Workspace:GetChildren()) do
+        if v:IsA("Model") and v.Name:find(lp.Name, 1, true) then return v end
+    end
+    return lp.Character:FindFirstChild("HumanoidRootPart")
+end
+
+local created = {}
+
+local function createBrainrot(bn, mn, en)
+    local b = findEntry(Brainrots, bn)
+    if not b then log("brainrot nao encontrado:", bn) return nil end
+    local m = findEntry(Mutations, mn)
+    local e = findEntry(Events, en)
+    local val = calcValue(bn, mn, en)
+
+    local model = Instance.new("Model")
+    model.Name = ("%s_%s_%s"):format(bn, mn, en)
+    model:SetAttribute("BrainrotName", bn)
+    model:SetAttribute("Rarity", b[2])
+    model:SetAttribute("Mutation", mn)
+    model:SetAttribute("Event", en)
+    model:SetAttribute("BaseValue", b[3])
+    model:SetAttribute("Value", val)
+    model:SetAttribute("MutationMultiplier", m[2])
+    model:SetAttribute("EventMultiplier", e[2])
+
+    local part = Instance.new("Part")
+    part.Name = "Hitbox"
+    part.Size = Vector3.new(3, 3, 3)
+    part.Anchored = true
+    part.CanCollide = false
+    part.Color = m[3]
+    part.Material = Enum.Material.Neon
+    part.Transparency = 0.15
+    part.Parent = model
+
+    local bb = Instance.new("BillboardGui")
+    bb.Size = UDim2.new(0, 220, 0, 60)
+    bb.StudsOffset = Vector3.new(0, 3, 0)
+    bb.AlwaysOnTop = true
+    bb.Parent = part
+
+    local lbl = Instance.new("TextLabel")
+    lbl.Size = UDim2.new(1, 0, 1, 0)
+    lbl.BackgroundTransparency = 1
+    lbl.TextColor3 = m[3]
+    lbl.TextStrokeTransparency = 0
+    lbl.TextScaled = true
+    lbl.Font = Enum.Font.GothamBold
+    lbl.Text = ("%s [%s]\n%s | %s\n%s coins"):format(bn, b[2], mn, en, tostring(val))
+    lbl.Parent = bb
+
+    local base = getBase()
+    local prim = base and (base:IsA("BasePart") and base or base.PrimaryPart or base:FindFirstChildWhichIsA("BasePart"))
+    if prim then
+        part.Position = prim.Position + Vector3.new(math.random(-6, 6), 5, math.random(-6, 6))
+    end
+    model.Parent = base or Workspace
+    table.insert(created, model)
+    log("criado:", model.Name, "| valor:", val)
+    return model
+end
+
+local tradeRemote, tradeHooked, originalFire = nil, false, nil
+
+local function findTradeRemote()
+    for _, v in ipairs(RS:GetDescendants()) do
+        if v:IsA("RemoteEvent") then
+            local n = v.Name:lower()
+            for _, pat in ipairs(CONFIG.TradePatterns) do
+                if n:find(pat, 1, true) then return v end
+            end
+        end
+    end
+    return nil
+end
+
+local function buildPayload()
+    local payload = {}
+    for _, mdl in ipairs(created) do
+        if mdl.Parent and mdl:GetAttribute("BrainrotName") then
+            table.insert(payload, {
+                Name = mdl:GetAttribute("BrainrotName"),
+                Rarity = mdl:GetAttribute("Rarity"),
+                Mutation = mdl:GetAttribute("Mutation"),
+                Event = mdl:GetAttribute("Event"),
+                Value = mdl:GetAttribute("Value"),
+            })
+        end
+    end
+    return payload
+end
+
+local function hookTrade()
+    if tradeHooked then log("trade ja hookado") return true end
+    tradeRemote = findTradeRemote()
+    if not tradeRemote then log("remote de trade nao encontrado") return false end
+    if type(hookfunction) ~= "function" then
+        log("executor sem hookfunction — use ENVIAR TRADE (fire direto)")
+        return false
+    end
+    originalFire = hookfunction(tradeRemote.FireServer, function(self, ...)
+        local args = {...}
+        local payload = buildPayload()
+        if #payload > 0 then table.insert(args, payload) end
+        return originalFire(self, table.unpack(args))
+    end)
+    tradeHooked = true
+    log("trade hookado:", tradeRemote:GetFullName())
+    return true
+end
+
+local function sendTradeDirect()
+    if not tradeRemote then tradeRemote = findTradeRemote() end
+    if not tradeRemote then log("sem remote de trade") return false end
+    local payload = buildPayload()
+    if #payload == 0 then log("nenhum brainrot criado") return false end
+    local ok, err = pcall(function()
+        tradeRemote:FireServer(payload)
+    end)
+    if ok then log("payload enviado:", #payload, "itens") else log("falha no fire:", err) end
+    return ok
+end
+
+local playerGui = lp:WaitForChild("PlayerGui")
+local old = playerGui:FindFirstChild("BrainrotHub")
+if old then old:Destroy() end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "BrainrotHub"
+gui.ResetOnSpawn = false
+gui.Parent = playerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 380, 0, 600)
+frame.Position = UDim2.new(0, 20, 0, 80)
+frame.BackgroundColor3 = Color3.fromRGB(18, 18, 24)
+frame.BorderSizePixel = 0
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1, 0, 0, 34)
+title.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
+title.TextColor3 = Color3.fromRGB(255, 255, 255)
+title.Font = Enum.Font.GothamBold
+title.TextSize = 15
+title.Text = "ZERO — Brainrot Panel"
+title.Parent = frame
+
+local list = Instance.new("ScrollingFrame")
+list.Size = UDim2.new(1, -16, 1, -46)
+list.Position = UDim2.new(0, 8, 0, 40)
+list.BackgroundTransparency = 1
+list.BorderSizePixel = 0
+list.ScrollBarThickness = 6
+list.CanvasSize = UDim2.new(0, 0, 0, 620)
+list.Parent = frame
+
+local layout = Instance.new("UIListLayout")
+layout.Padding = UDim.new(0, 8)
+layout.Parent = list
+
+local selB, selM, selE = "Tralalero Tralala", "None", "None"
+local updatePreview
+
+local function makeLabel(text)
+    local l = Instance.new("TextLabel")
+    l.Size = UDim2.new(1, 0, 0, 18)
+    l.BackgroundTransparency = 1
+    l.TextColor3 = Color3.fromRGB(190, 190, 200)
+    l.Font = Enum.Font.Gotham
+    l.TextSize = 12
+    l.TextXAlignment = Enum.TextXAlignment.Left
+    l.Text = text
+    l.Parent = list
+    return l
+end
+
+local function makeDropdown(items, default, onPick)
+    local holder = Instance.new("Frame")
+    holder.Size = UDim2.new(1, 0, 0, 32)
+    holder.BackgroundColor3 = Color3.fromRGB(40, 40, 52)
+    holder.ClipsDescendants = false
+    holder.ZIndex = 5
+    holder.Parent = list
+
+    local btn = Instance.new("TextButton")
+    btn.Size = UDim2.new(1, 0, 1, 0)
+    btn.BackgroundTransparency = 1
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.Gotham
+    btn.TextSize = 13
+    btn.Text = default
+    btn.ZIndex = 6
+    btn.Parent = holder
+
+    local menu = Instance.new("ScrollingFrame")
+    menu.Size = UDim2.new(1, 0, 0, 140)
+    menu.Position = UDim2.new(0, 0, 1, 2)
+    menu.BackgroundColor3 = Color3.fromRGB(28, 28, 38)
+    menu.BorderSizePixel = 0
+    menu.Visible = false
+    menu.ZIndex = 20
+    menu.CanvasSize = UDim2.new(0, 0, 0, #items * 26)
+    menu.ScrollBarThickness = 4
+    menu.Parent = holder
+
+    local ml = Instance.new("UIListLayout")
+    ml.Parent = menu
+
+    for _, it in ipairs(items) do
+        local opt = Instance.new("TextButton")
+        opt.Size = UDim2.new(1, 0, 0, 26)
+        opt.BackgroundColor3 = Color3.fromRGB(38, 38, 48)
+        opt.TextColor3 = Color3.fromRGB(230, 230, 235)
+        opt.Font = Enum.Font.Gotham
+        opt.TextSize = 12
+        opt.ZIndex = 21
+        opt.Text = it
+        opt.Parent = menu
+        opt.MouseButton1Click:Connect(function()
+            btn.Text = it
+            menu.Visible = false
+            onPick(it)
+            if updatePreview then updatePreview() end
+        end)
+    end
+
+    btn.MouseButton1Click:Connect(function()
+        menu.Visible = not menu.Visible
+    end)
+    return btn
+end
+
+local bNames, mNames, eNames = {}, {}, {}
+for _, v in ipairs(Brainrots) do table.insert(bNames, v[1]) end
+for _, v in ipairs(Mutations) do table.insert(mNames, v[1]) end
+for _, v in ipairs(Events) do table.insert(eNames, v[1]) end
+
+makeLabel("Brainrot")
+makeDropdown(bNames, selB, function(v) selB = v end)
+
+makeLabel("Mutuacao")
+makeDropdown(mNames, selM, function(v) selM = v end)
+
+makeLabel("Evento")
+makeDropdown(eNames, selE, function(v) selE = v end)
+
+local preview = Instance.new("TextLabel")
+preview.Size = UDim2.new(1, 0, 0, 36)
+preview.BackgroundColor3 = Color3.fromRGB(32, 32, 42)
+preview.TextColor3 = Color3.fromRGB(255, 215, 0)
+preview.Font = Enum.Font.GothamBold
+preview.TextSize = 13
+preview.Text = "Valor: " .. calcValue(selB, selM, selE) .. " coins"
+preview.Parent = list
+
+updatePreview = function()
+    preview.Text = "Valor: " .. calcValue(selB, selM, selE) .. " coins"
+end
+
+local function makeButton(text, color, cb)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(1, 0, 0, 38)
+    b.BackgroundColor3 = color
+    b.TextColor3 = Color3.fromRGB(255, 255, 255)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 14
+    b.Text = text
+    b.Parent = list
+    b.MouseButton1Click:Connect(cb)
+    return b
+end
+
+makeButton("CRIAR BRAINROT", Color3.fromRGB(45, 145, 60), function()
+    createBrainrot(selB, selM, selE)
+    updatePreview()
+end)
+
+makeButton("HOOK TRADE", Color3.fromRGB(45, 95, 190), function()
+    hookTrade()
+end)
+
+makeButton("ENVIAR TRADE", Color3.fromRGB(150, 90, 30), function()
+    sendTradeDirect()
+end)
+
+makeButton("LIMPAR CRIADOS", Color3.fromRGB(140, 40, 40), function()
+    for _, m in ipairs(created) do
+        if m and m.Parent then m:Destroy() end
+    end
+    created = {}
+    log("criados limpos")
+end)
+
+getgenv().BrainrotHubCleanup = function()
+    if gui then gui:Destroy() end
+    for _, m in ipairs(created) do
+        if m and m.Parent then m:Destroy() end
+    end
+    created = {}
+    getgenv().BrainrotHubLoaded = nil
+end
+getgenv().BrainrotHubLoaded = true
+
+log("carregado. base:", tostring(getBase() and getBase():GetFullName()))
+log("brainrots:", #Brainrots, "| mutacoes:", #Mutations, "| eventos:", #Events)
